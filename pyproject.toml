@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sarathi-engine"
+version = "1.0.0"
+description = "Modular Spoken-Kannada (ಆಡುಭಾಷೆ) Voice AI, Style-Mirroring, VQ Prosody DSP & Lip-Sync Engine"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+    "python-multipart>=0.0.9",
+    "python-dotenv>=1.0.1",
+    "pydantic>=2.7.0",
+    "numpy>=1.26.0",
+    "soundfile>=0.12.1",
+    "google-genai>=1.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["sarathi*", "server*"]

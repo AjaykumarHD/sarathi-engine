@@ -1,0 +1,9 @@
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.1
+pydantic>=2.7.0
+numpy>=1.26.0
+soundfile>=0.12.1
+google-genai>=1.0.0
+# Also install your Gnani Python SDK package (same pip install command used in Colab Cell 1)

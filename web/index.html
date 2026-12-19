@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SARATHI — Style-Mirroring Kannada Companion</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% 30%, #152238 0%, #070b14 80%);
+    color: #f8fafc;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 14px;
+  }
+  header { text-align: center; }
+  header h1 {
+    font-size: 1.4rem;
+    letter-spacing: 0.14em;
+    color: #38bdf8;
+    text-transform: uppercase;
+  }
+  #status-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 5px 15px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 0.88rem;
+    color: #bae6fd;
+  }
+  .screen-frame {
+    width: min(520px, 94vw);
+    height: 310px;
+    background: #ffffff;
+    border-radius: 38px;
+    border: 8px solid #1e293b;
+    box-shadow: 0 0 55px rgba(56, 189, 248, 0.22), inset 0 0 22px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+  }
+  svg#robot-face { width: 100%; height: 100%; }
+  .viseme-readout {
+    position: absolute;
+    bottom: 10px;
+    right: 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0284c7;
+    background: rgba(224, 242, 254, 0.92);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .vibe-readout {
+    position: absolute;
+    bottom: 10px;
+    left: 16px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #7c3aed;
+    background: rgba(237, 233, 254, 0.92);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .expr-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: 640px;
+  }
+  .expr-chip {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    cursor: pointer;
+    text-transform: capitalize;
+  }
+  .expr-chip:hover, .expr-chip.active {
+    background: #0284c7;
+    color: #fff;
+    border-color: #38bdf8;
+  }
+  .chat-box {
+    width: min(640px, 94vw);
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 18px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .msg-user { color: #94a3b8; font-size: 0.95rem; }
+  .msg-bot { color: #f8fafc; font-size: 1.12rem; font-weight: 500; line-height: 1.48; }
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  button.main-btn {
+    padding: 14px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    color: #04101f;
+  }
+  button.main-btn.active {
+    background: linear-gradient(135deg, #dc2626, #f87171);
+    color: #fff;
+  }
+  button.usb-btn {
+    padding: 14px 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: 1px solid #38bdf8;
+    border-radius: 999px;
+    cursor: pointer;
+    background: #0f172a;
+    color: #38bdf8;
+  }
+  button.usb-btn.connected {
+    background: #064e3b;
+    border-color: #34d399;
+    color: #6ee7b7;
+  }
+  button.reset-btn {
+    padding: 14px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid #64748b;
+    border-radius: 999px;
+    cursor: pointer;
+    background: #1e293b;
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>SARATHI — Style-Mirroring AI</h1>
+    <div id="status-pill">Say "Hi bro", "Hi macha", "Hi maga", or speak formally!</div>
+  </header>
+
+  <div class="screen-frame" id="screen-frame">
+    <svg id="robot-face" viewBox="0 0 400 250">
+      <g id="fx-blush" opacity="0">
+        <ellipse cx="95" cy="148" rx="22" ry="10" fill="#fca5a5" opacity="0.75"/>
+        <ellipse cx="305" cy="148" rx="22" ry="10" fill="#fca5a5" opacity="0.75"/>
+        <line x1="86" y1="143" x2="92" y2="153" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+        <line x1="98" y1="143" x2="104" y2="153" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+        <line x1="296" y1="143" x2="302" y2="153" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+        <line x1="308" y1="143" x2="314" y2="153" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <path id="fx-sweat" d="M335 55 C335 55 347 75 347 84 A12 12 0 1 1 323 84 C323 75 335 55 335 55 Z"
+            fill="#38bdf8" stroke="#0f172a" stroke-width="3" opacity="0"/>
+      <g id="fx-tears" opacity="0">
+        <path d="M115 135 Q102 165 108 195" fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+        <path d="M285 135 Q298 165 292 195" fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <g id="fx-hearts" opacity="0" fill="#f43f5e">
+        <path d="M72 48 C65 38 50 42 50 54 C50 66 72 78 72 78 C72 78 94 66 94 54 C94 42 79 38 72 48 Z"/>
+        <path d="M328 45 C321 35 306 39 306 51 C306 63 328 75 328 75 C328 75 350 63 350 51 C350 39 335 35 328 45 Z"/>
+      </g>
+      <text id="fx-question" x="322" y="64" font-size="38" font-weight="900" fill="#0f172a" opacity="0">?</text>
+
+      <g id="left-eye-group" transform="translate(142, 102)">
+        <g id="left-eye-normal">
+          <ellipse id="left-sclera" cx="0" cy="0" rx="38" ry="42" fill="#ffffff" stroke="#0f172a" stroke-width="5"/>
+          <g id="left-pupil">
+            <circle cx="0" cy="0" r="18" fill="#0f172a"/>
+            <circle cx="-6" cy="-6" r="6" fill="#ffffff"/>
+            <circle cx="5" cy="5" r="3" fill="#ffffff"/>
+          </g>
+          <rect id="left-lid-top" x="-44" y="-48" width="88" height="0" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+          <rect id="left-lid-bot" x="-44" y="48" width="88" height="0" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+        </g>
+        <path id="left-eye-arc" d="M-32 8 Q0 -26 32 8" fill="none" stroke="#0f172a" stroke-width="7" stroke-linecap="round" opacity="0"/>
+        <path id="left-eye-squint" d="M-28 -16 L18 0 L-28 16" fill="none" stroke="#0f172a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+        <polygon id="left-eye-star" points="0,-32 9,-10 32,-10 14,5 20,28 0,14 -20,28 -14,5 -32,-10 -9,-10"
+                 fill="#facc15" stroke="#0f172a" stroke-width="4" opacity="0"/>
+        <path id="left-eye-heart" d="M0 -14 C-14 -34 -40 -22 -40 2 C-40 24 0 42 0 42 C0 42 40 24 40 2 C40 -22 14 -34 0 -14 Z"
+              fill="#f43f5e" stroke="#0f172a" stroke-width="4" opacity="0"/>
+      </g>
+
+      <g id="right-eye-group" transform="translate(258, 102)">
+        <g id="right-eye-normal">
+          <ellipse id="right-sclera" cx="0" cy="0" rx="38" ry="42" fill="#ffffff" stroke="#0f172a" stroke-width="5"/>
+          <g id="right-pupil">
+            <circle cx="0" cy="0" r="18" fill="#0f172a"/>
+            <circle cx="-6" cy="-6" r="6" fill="#ffffff"/>
+            <circle cx="5" cy="5" r="3" fill="#ffffff"/>
+          </g>
+          <rect id="right-lid-top" x="-44" y="-48" width="88" height="0" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+          <rect id="right-lid-bot" x="-44" y="48" width="88" height="0" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+        </g>
+        <path id="right-eye-arc" d="M-32 8 Q0 -26 32 8" fill="none" stroke="#0f172a" stroke-width="7" stroke-linecap="round" opacity="0"/>
+        <path id="right-eye-squint" d="M28 -16 L-18 0 L28 16" fill="none" stroke="#0f172a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+        <polygon id="right-eye-star" points="0,-32 9,-10 32,-10 14,5 20,28 0,14 -20,28 -14,5 -32,-10 -9,-10"
+                 fill="#facc15" stroke="#0f172a" stroke-width="4" opacity="0"/>
+        <path id="right-eye-heart" d="M0 -14 C-14 -34 -40 -22 -40 2 C-40 24 0 42 0 42 C0 42 40 24 40 2 C40 -22 14 -34 0 -14 Z"
+              fill="#f43f5e" stroke="#0f172a" stroke-width="4" opacity="0"/>
+      </g>
+
+      <path id="left-brow" d="M104 48 Q142 36 178 48" fill="none" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+      <path id="right-brow" d="M222 48 Q258 36 296 48" fill="none" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+
+      <g id="mouth-group" transform="translate(200, 185)">
+        <path id="mouth-shape" d="M-26 -4 Q0 18 26 -4" fill="none" stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>
+    <div class="vibe-readout" id="vibe-readout">Vibe: Friendly Mode</div>
+    <div class="viseme-readout" id="viseme-readout">Jaw: 0°</div>
+  </div>
+
+  <div class="expr-strip" id="expr-strip"></div>
+
+  <div class="chat-box">
+    <div class="msg-user" id="user-text">You: —</div>
+    <div class="msg-bot" id="bot-text">SARATHI: ಹೇ, ನಮಸ್ಕಾರ! ನಾನು ಸಾರಥಿ. ನೀನ್ ಹೇಗೆ ಮಾತಾಡ್ತ್ಯೋ, ನಾನೂ ಹಾಗೇ ಮಾತಾಡ್ತೀನಿ!</div>
+  </div>
+
+  <div class="controls">
+    <button class="main-btn" id="start-btn">🎙️ Start SARATHI</button>
+    <button class="usb-btn" id="usb-btn">🔌 Connect Mouth (USB Serial)</button>
+    <button class="reset-btn" id="reset-btn">🔄 Reset Vibe</button>
+  </div>
+
+<script>
+  const MIN_ANGLE = 0;
+  const MAX_ANGLE = 135;
+
+  const KANNADA_VISEME_MAP = {
+    "ಆ": 135, "ಾ": 132, "ಔ": 125, "ೌ": 125, "ೈ": 120,
+    "ಅ": 90, "ಎ": 85, "ಏ": 92, "ಐ": 110, "ೆ": 82, "ೇ": 90,
+    "ಒ": 58, "ಓ": 64, "ೊ": 56, "ೋ": 62,
+    "ಇ": 34, "ಈ": 36, "ಉ": 28, "ಊ": 30, "ಿ": 32, "ೀ": 34, "ು": 26, "ೂ": 28, "ಋ": 38, "ೃ": 38,
+    "ಪ": 5, "ಫ": 8, "ಬ": 5, "ಭ": 8, "ಮ": 0,
+    "ಕ": 46, "ಖ": 48, "ಗ": 46, "ಘ": 48, "ಙ": 40,
+    "ಚ": 42, "ಛ": 44, "ಜ": 42, "ಝ": 44, "ಞ": 40,
+    "ಟ": 44, "ಠ": 46, "ಡ": 44, "ಢ": 46, "ಣ": 42,
+    "ತ": 40, "ಥ": 42, "ದ": 40, "ಧ": 42, "ನ": 42,
+    "ಯ": 48, "ರ": 44, "ಲ": 48, "ವ": 34, "ಶ": 40, "ಷ": 40, "ಸ": 38, "ಹ": 68, "ಳ": 48,
+    " ": 0, ",": 0, ".": 0, "!": 0, "?": 0, "\n": 0, "್": 10
+  };
+
+  function buildKannadaAngleSequence(text) {
+    const seq = [];
+    for (const ch of text) {
+      if (ch in KANNADA_VISEME_MAP) {
+        seq.push({ ch, angle: KANNADA_VISEME_MAP[ch] });
+      } else if (/[a-zA-Z]/.test(ch)) {
+        const lc = ch.toLowerCase();
+        if ("a".includes(lc)) seq.push({ ch, angle: 125 });
+        else if ("e".includes(lc)) seq.push({ ch, angle: 85 });
+        else if ("o".includes(lc)) seq.push({ ch, angle: 60 });
+        else if ("iu".includes(lc)) seq.push({ ch, angle: 32 });
+        else if ("pbm".includes(lc)) seq.push({ ch, angle: 5 });
+        else seq.push({ ch, angle: 44 });
+      }
+    }
+    return seq.length ? seq : [{ ch: " ", angle: 0 }];
+  }
+
+  const EXPRESSIONS = {
+    curious:   { browL: "M104 44 Q142 28 178 44", browR: "M222 36 Q258 14 296 34", eyeType: "normal", scaleL: 1.02, scaleR: 1.14, lidT: 0, lidB: 0, pupilR: 20, mouth: "M-12 2 A12 15 0 1 0 12 2 A12 15 0 1 0 -12 2 Z", mouthFill: "#0f172a", fx: ["fx-question"] },
+    happy:     { browL: "M104 42 Q142 26 178 42", browR: "M222 42 Q258 26 296 42", eyeType: "normal", scaleL: 1.05, scaleR: 1.05, lidT: 0, lidB: 22, pupilR: 18, mouth: "M-32 -6 Q0 28 32 -6 Z", mouthFill: "#fb7185", fx: ["fx-blush"] },
+    excited:   { browL: "M104 34 Q142 16 178 34", browR: "M222 34 Q258 16 296 34", eyeType: "star",   scaleL: 1.15, scaleR: 1.15, lidT: 0, lidB: 0, pupilR: 18, mouth: "M-34 -8 Q0 38 34 -8 Z", mouthFill: "#f43f5e", fx: ["fx-blush"] },
+    laughing:  { browL: "M104 36 Q142 22 178 36", browR: "M222 36 Q258 22 296 36", eyeType: "squint", scaleL: 1.1,  scaleR: 1.1,  lidT: 0, lidB: 0, pupilR: 18, mouth: "M-40 -10 Q0 46 40 -10 Z", mouthFill: "#f43f5e", fx: ["fx-blush"] },
+    confused:  { browL: "M104 36 Q142 20 178 46", browR: "M222 52 Q258 46 296 34", eyeType: "normal", scaleL: 1.12, scaleR: 0.92, lidT: 0, lidB: 0, pupilR: 16, mouth: "M-22 6 Q-10 -6 0 6 Q10 16 22 4", mouthFill: "none", fx: ["fx-question"] },
+    surprised: { browL: "M104 28 Q142 10 178 28", browR: "M222 28 Q258 10 296 28", eyeType: "normal", scaleL: 1.2,  scaleR: 1.2,  lidT: 0, lidB: 0, pupilR: 11, mouth: "M-18 -6 A18 24 0 1 0 18 -6 A18 24 0 1 0 -18 -6 Z", mouthFill: "#0f172a", fx: [] },
+    sad:       { browL: "M104 54 Q142 42 178 34", browR: "M222 34 Q258 42 296 54", eyeType: "normal", scaleL: 0.96, scaleR: 0.96, lidT: 18, lidB: 0, pupilR: 19, mouth: "M-26 12 Q0 -10 26 12", mouthFill: "none", fx: [] },
+    crying:    { browL: "M104 56 Q142 44 178 32", browR: "M222 32 Q258 44 296 56", eyeType: "normal", scaleL: 0.95, scaleR: 0.95, lidT: 24, lidB: 16, pupilR: 20, mouth: "M-26 14 Q-12 2 0 12 Q12 2 26 14", mouthFill: "none", fx: ["fx-tears"] },
+    angry:     { browL: "M104 34 L178 58",        browR: "M296 34 L222 58",        eyeType: "normal", scaleL: 1.0,  scaleR: 1.0,  lidT: 22, lidB: 0, pupilR: 14, mouth: "M-28 10 L-14 2 L0 10 L14 2 L28 10", mouthFill: "none", fx: [] },
+    irritated: { browL: "M104 42 L178 54",        browR: "M296 42 L222 54",        eyeType: "normal", scaleL: 0.96, scaleR: 0.96, lidT: 32, lidB: 14, pupilR: 15, mouth: "M-24 6 L24 2", mouthFill: "none", fx: [] },
+    scared:    { browL: "M104 50 Q142 36 178 28", browR: "M222 28 Q258 36 296 50", eyeType: "normal", scaleL: 1.18, scaleR: 1.18, lidT: 0, lidB: 0, pupilR: 10, mouth: "M-26 8 Q-12 -8 0 6 Q12 -8 26 8 Q12 20 0 14 Q-12 20 -26 8 Z", mouthFill: "#0f172a", fx: ["fx-sweat"] },
+    confident: { browL: "M104 46 Q142 36 178 48", browR: "M222 40 Q258 24 296 36", eyeType: "normal", scaleL: 0.96, scaleR: 1.02, lidT: 24, lidB: 14, pupilR: 16, mouth: "M-24 2 Q4 18 30 -6", mouthFill: "none", fx: [] },
+    pensive:   { browL: "M104 44 Q142 36 178 46", browR: "M222 38 Q258 26 296 40", eyeType: "normal", scaleL: 0.96, scaleR: 0.96, lidT: 22, lidB: 12, pupilR: 16, mouth: "M-14 6 Q0 2 14 6", mouthFill: "none", fx: [] },
+    tired:     { browL: "M104 52 Q142 48 178 44", browR: "M222 44 Q258 48 296 52", eyeType: "normal", scaleL: 0.95, scaleR: 0.95, lidT: 42, lidB: 22, pupilR: 16, mouth: "M-16 6 L16 6", mouthFill: "none", fx: [] },
+    shy:       { browL: "M104 50 Q142 40 178 36", browR: "M222 36 Q258 40 296 50", eyeType: "normal", scaleL: 0.95, scaleR: 0.95, lidT: 14, lidB: 14, pupilR: 18, mouth: "M-14 4 Q0 12 14 4", mouthFill: "none", fx: ["fx-blush", "fx-sweat"] },
+    loving:    { browL: "M104 42 Q142 26 178 42", browR: "M222 42 Q258 26 296 42", eyeType: "heart",  scaleL: 1.1,  scaleR: 1.1,  lidT: 0, lidB: 0, pupilR: 18, mouth: "M-28 -4 Q0 24 28 -4 Z", mouthFill: "#fb7185", fx: ["fx-blush", "fx-hearts"] },
+    calm:      { browL: "M104 46 Q142 38 178 46", browR: "M222 46 Q258 38 296 46", eyeType: "normal", scaleL: 1.0,  scaleR: 1.0,  lidT: 12, lidB: 10, pupilR: 17, mouth: "M-22 0 Q0 14 22 0", mouthFill: "none", fx: [] }
+  };
+
+  let currentExpr = "curious";
+  let isRunning = false;
+  let audioCtx = null;
+  let micStream = null;
+  let serialWriter = null;
+  let lastServoTime = 0;
+  let smoothedServoAngle = 0;
+
+  const visemeReadout = document.getElementById("viseme-readout");
+  const vibeReadout = document.getElementById("vibe-readout");
+  const strip = document.getElementById("expr-strip");
+  Object.keys(EXPRESSIONS).forEach(name => {
+    const chip = document.createElement("button");
+    chip.className = "expr-chip";
+    chip.textContent = name;
+    chip.onclick = () => applyExpression(name);
+    strip.appendChild(chip);
+  });
+
+  function setPupilPos(dx, dy) {
+    document.getElementById("left-pupil").setAttribute("transform", `translate(${dx}, ${dy})`);
+    document.getElementById("right-pupil").setAttribute("transform", `translate(${dx}, ${dy})`);
+  }
+
+  function applyExpression(name) {
+    const cfg = EXPRESSIONS[name] || EXPRESSIONS.curious;
+    currentExpr = name;
+    document.querySelectorAll(".expr-chip").forEach(c => c.classList.toggle("active", c.textContent === name));
+    document.getElementById("left-brow").setAttribute("d", cfg.browL);
+    document.getElementById("right-brow").setAttribute("d", cfg.browR);
+    document.getElementById("left-eye-group").setAttribute("transform", `translate(142, 102) scale(${cfg.scaleL})`);
+    document.getElementById("right-eye-group").setAttribute("transform", `translate(258, 102) scale(${cfg.scaleR})`);
+
+    ["left", "right"].forEach(side => {
+      document.getElementById(`${side}-eye-normal`).setAttribute("opacity", cfg.eyeType === "normal" ? "1" : "0");
+      document.getElementById(`${side}-eye-arc`).setAttribute("opacity", cfg.eyeType === "arc" ? "1" : "0");
+      document.getElementById(`${side}-eye-squint`).setAttribute("opacity", cfg.eyeType === "squint" ? "1" : "0");
+      document.getElementById(`${side}-eye-star`).setAttribute("opacity", cfg.eyeType === "star" ? "1" : "0");
+      document.getElementById(`${side}-eye-heart`).setAttribute("opacity", cfg.eyeType === "heart" ? "1" : "0");
+      document.getElementById(`${side}-lid-top`).setAttribute("height", cfg.lidT);
+      document.getElementById(`${side}-lid-bot`).setAttribute("y", 48 - cfg.lidB);
+      document.getElementById(`${side}-lid-bot`).setAttribute("height", cfg.lidB);
+      document.getElementById(`${side}-pupil`).querySelector("circle").setAttribute("r", cfg.pupilR);
+    });
+
+    ["fx-blush", "fx-sweat", "fx-tears", "fx-hearts", "fx-question"].forEach(id => {
+      document.getElementById(id).setAttribute("opacity", cfg.fx.includes(id) ? "1" : "0");
+    });
+
+    const mouth = document.getElementById("mouth-shape");
+    mouth.setAttribute("d", cfg.mouth);
+    mouth.setAttribute("fill", cfg.mouthFill);
+  }
+
+  setInterval(() => {
+    const cfg = EXPRESSIONS[currentExpr];
+    if (cfg && cfg.eyeType === "normal" && Math.random() < 0.7) {
+      document.getElementById("left-lid-top").setAttribute("height", 92);
+      document.getElementById("right-lid-top").setAttribute("height", 92);
+      setTimeout(() => applyExpression(currentExpr), 140);
+    }
+  }, 3100);
+
+  document.getElementById("usb-btn").addEventListener("click", async () => {
+    try {
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      serialWriter = port.writable.getWriter();
+      const btn = document.getElementById("usb-btn");
+      btn.textContent = "✅ Mouth Connected (Smooth 0°–135°)";
+      btn.classList.add("connected");
+      await sendServoAngle(MIN_ANGLE, true);
+    } catch (e) {
+      alert("USB Serial error: " + e.message);
+    }
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", async () => {
+    try {
+      await fetch("/reset-style", { method: "POST" });
+      vibeReadout.textContent = "Vibe: Friendly Mode";
+      document.getElementById("user-text").textContent = "You: —";
+      document.getElementById("bot-text").textContent = "SARATHI: ಫ್ರೆಶ್ ಆಗಿ ಶುರು ಮಾಡೋಣ! ಹೇಳು ಏನ್ ಸಮಾಚಾರ?";
+    } catch (e) {
+      console.error(e);
+    }
+  });
+
+  async function sendServoAngle(angle, force = false) {
+    if (!serialWriter) return;
+    const now = performance.now();
+    if (!force && now - lastServoTime < 25) return;
+    lastServoTime = now;
+    const safeAngle = Math.max(MIN_ANGLE, Math.min(MAX_ANGLE, Math.round(angle)));
+    await serialWriter.write(new TextEncoder().encode(`${safeAngle}\n`));
+  }
+
+  const startBtn = document.getElementById("start-btn");
+  const statusPill = document.getElementById("status-pill");
+
+  startBtn.addEventListener("click", async () => {
+    if (isRunning) {
+      isRunning = false;
+      startBtn.textContent = "🎙️ Start SARATHI";
+      startBtn.classList.remove("active");
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
+      statusPill.textContent = "Paused — Click Start SARATHI";
+      setPupilPos(0, 0);
+      smoothedServoAngle = 0;
+      visemeReadout.textContent = "Jaw: 0°";
+      await sendServoAngle(MIN_ANGLE, true);
+      return;
+    }
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      isRunning = true;
+      startBtn.textContent = "⏹️ Stop SARATHI";
+      startBtn.classList.add("active");
+      conversationLoop();
+    } catch (err) {
+      statusPill.textContent = "Mic error: " + err.message;
+    }
+  });
+
+  function recordTurn(stream) {
+    return new Promise((resolve) => {
+      const source = audioCtx.createMediaStreamSource(stream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        source.disconnect();
+        resolve(new Blob(chunks, { type: "audio/webm" }));
+      };
+
+      recorder.start();
+      let speaking = false;
+      let silenceStart = null;
+      let gazeTick = 0;
+
+      const timer = setInterval(() => {
+        if (!isRunning) {
+          clearInterval(timer);
+          if (recorder.state !== "inactive") recorder.stop();
+          return;
+        }
+        analyser.getByteTimeDomainData(data);
+        let peak = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = Math.abs(data[i] - 128);
+          if (v > peak) peak = v;
+        }
+
+        gazeTick++;
+        if (gazeTick % 8 === 0) {
+          setPupilPos((Math.random() - 0.5) * 14, -5 + (Math.random() - 0.5) * 6);
+        }
+
+        if (peak > 14) {
+          speaking = true;
+          silenceStart = null;
+        } else if (speaking) {
+          if (!silenceStart) silenceStart = performance.now();
+          if (performance.now() - silenceStart > 700) {
+            clearInterval(timer);
+            if (recorder.state !== "inactive") recorder.stop();
+          }
+        }
+      }, 60);
+    });
+  }
+
+  function playAudioWithKannadaLipSync(base64Wav, replyText, emotion) {
+    return new Promise(async (resolve) => {
+      const binary = atob(base64Wav);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+      const audioBuffer = await audioCtx.decodeAudioData(bytes.buffer);
+      const durationMs = audioBuffer.duration * 1000;
+      const visemeSeq = buildKannadaAngleSequence(replyText);
+
+      const src = audioCtx.createBufferSource();
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      src.buffer = audioBuffer;
+      src.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      const freq = new Uint8Array(analyser.frequencyBinCount);
+      const mouth = document.getElementById("mouth-shape");
+      const frame = document.getElementById("screen-frame");
+      const startMs = performance.now();
+      let rafId;
+
+      function tick() {
+        const elapsed = performance.now() - startMs;
+        const progress = Math.min(elapsed / durationMs, 1.0);
+        const idx = Math.min(Math.floor(progress * visemeSeq.length), visemeSeq.length - 1);
+        const currentPhoneme = visemeSeq[idx];
+
+        analyser.getByteFrequencyData(freq);
+        let sum = 0;
+        for (let i = 0; i < 32; i++) sum += freq[i];
+        const energy = Math.min((sum / 32) / 90, 1.0);
+
+        const targetAngle = energy < 0.08
+          ? 0
+          : (currentPhoneme.angle * 0.72) + (energy * MAX_ANGLE * 0.28);
+
+        smoothedServoAngle += (targetAngle - smoothedServoAngle) * 0.26;
+        const roundedAngle = Math.round(smoothedServoAngle);
+        const openNorm = roundedAngle / MAX_ANGLE;
+
+        const jawY = 4 + openNorm * 42;
+        mouth.setAttribute("d", `M-30 -4 Q0 ${jawY} 30 -4 Q0 ${jawY * 0.35} -30 -4 Z`);
+        mouth.setAttribute("fill", openNorm > 0.12 ? "#f43f5e" : "none");
+        visemeReadout.textContent = `${currentPhoneme.ch === " " ? "pause" : currentPhoneme.ch} → ${roundedAngle}°`;
+
+        frame.style.transform = `scale(${1 + openNorm * 0.025})`;
+        setPupilPos(Math.sin(performance.now() / 220) * 5, -2);
+        sendServoAngle(roundedAngle);
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      src.onended = () => {
+        cancelAnimationFrame(rafId);
+        frame.style.transform = "scale(1)";
+        smoothedServoAngle = 0;
+        visemeReadout.textContent = "Jaw: 0°";
+        applyExpression(emotion);
+        sendServoAngle(MIN_ANGLE, true);
+        resolve();
+      };
+
+      tick();
+      src.start();
+    });
+  }
+
+  async function conversationLoop() {
+    while (isRunning) {
+      applyExpression("curious");
+      setPupilPos(0, -4);
+      statusPill.textContent = "👂 Listening... Speak in your natural style!";
+
+      const blob = await recordTurn(micStream);
+      if (!isRunning) break;
+
+      applyExpression("pensive");
+      setPupilPos(12, -12);
+      statusPill.textContent = "🧠 Matching your vibe & talking Kannada...";
+
+      const formData = new FormData();
+      formData.append("file", blob, "speech.webm");
+
+      try {
+        const res = await fetch("/chat-voice", { method: "POST", body: formData });
+        const data = await res.json();
+
+        if (data.error) {
+          statusPill.textContent = "Didn't catch that — listening again...";
+          await new Promise(r => setTimeout(r, 500));
+          continue;
+        }
+
+        const emo = data.emotion || "curious";
+        if (data.vibe_label) {
+          vibeReadout.textContent = `Vibe: ${data.vibe_label}`;
+        }
+        document.getElementById("user-text").textContent = `You: ${data.transcript}`;
+        document.getElementById("bot-text").textContent = `SARATHI: ${data.reply}`;
+        statusPill.textContent = `🗣️ Speaking (${emo.toUpperCase()})`;
+
+        applyExpression(emo);
+        await playAudioWithKannadaLipSync(data.audio_base64, data.reply, emo);
+      } catch (e) {
+        statusPill.textContent = "Network hiccup — retrying...";
+        await new Promise(r => setTimeout(r, 1000));
+      }
+    }
+  }
+
+  applyExpression("curious");
+</script>
+</body>
+</html>
