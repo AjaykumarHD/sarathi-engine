@@ -23,7 +23,7 @@ git init
 git add .
 git commit -m "Initial commit: modular SARATHI spoken-Kannada voice AI engine"
 git branch -M main
-git remote add origin https://github.com/<YOUR_GITHUB_USERNAME>/sarathi-engine.git
+git remote add origin https://github.com/AjaykumarHD/sarathi-engine.git
 git push -u origin main
 ```
 
